@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capybara Gatekeeper</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 360px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, #f5e6d3 0%, #e8d5b7 100%);
+      color: #4a3728;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #8B6914, #A0522D);
+      padding: 20px;
+      text-align: center;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .capybara-icon {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+
+    .status-bar {
+      background: white;
+      margin: 15px;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .status-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .status-label {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .status-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a3728;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0d5c8;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6B8E23, #228B22);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .settings-section {
+      margin: 0 15px 15px;
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .settings-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #4a3728;
+    }
+
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .setting-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .setting-item label {
+      font-size: 13px;
+      color: #555;
+    }
+
+    .setting-item input[type="number"] {
+      width: 70px;
+      padding: 6px 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: center;
+      background: #f9f5f0;
+    }
+
+    .setting-item input[type="number"]:focus {
+      outline: none;
+      border-color: #8B6914;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.3s;
+      border-radius: 24px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: #6B8E23;
+    }
+
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(20px);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-reset {
+      background: #f0e6d9;
+      color: #8B6914;
+      margin-top: 10px;
+    }
+
+    .btn-reset:hover {
+      background: #e6d9c8;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #8B6914, #A0522D);
+      color: white;
+      margin-top: 8px;
+    }
+
+    .btn-save:hover {
+      opacity: 0.9;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 10px 15px 15px;
+      font-size: 11px;
+      color: #999;
+    }
+
+    .break-active {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+    }
+
+    .break-active .status-value {
+      color: #e65100;
+    }
+
+    .tip-box {
+      margin: 0 15px 15px;
+      background: #f0f7e6;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #c8e6a0;
+    }
+
+    .tip-box p {
+      font-size: 12px;
+      color: #5a7a2a;
+      line-height: 1.5;
+    }
+
+    .tip-box .tip-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="capybara-icon">🦫</div>
+    <h1>Capybara Gatekeeper</h1>
+    <p id="popupSubtitle"></p>
+  </div>
+
+  <div class="status-bar" id="statusBar">
+    <div class="status-row">
+      <span class="status-label" id="labelWorkTime"></span>
+      <span class="status-value" id="workTime"></span>
+    </div>
+    <div class="status-row">
+      <span class="status-label" id="labelUntilBreak"></span>
+      <span class="status-value" id="timeUntilBreak"></span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <p class="tip-title" id="tipTitle"></p>
+    <p id="tipContent"></p>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title" id="settingsTitle"></div>
+    <div class="setting-item">
+      <label id="labelEnabled"></label>
+      <label class="toggle-switch">
+        <input type="checkbox" id="enabledToggle" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="setting-item">
+      <label id="labelWorkLimit"></label>
+      <input type="number" id="workLimit" min="10" max="240" value="60">
+    </div>
+    <div class="setting-item">
+      <label id="labelBreakDuration"></label>
+      <input type="number" id="breakDuration" min="1" max="30" value="5">
+    </div>
+    <button class="btn btn-save" id="saveBtn"></button>
+    <button class="btn btn-reset" id="resetBtn"></button>
+  </div>
+
+  <div class="footer" id="footer"></div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/popup.js"></script>
+</body>
+</html>
